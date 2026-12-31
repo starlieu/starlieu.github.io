@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const consoleInput = devConsole.querySelector('.cs-console-input');
   const consoleBody = devConsole.querySelector('.cs-console-body');
   const consoleClose = devConsole.querySelector('.cs-console-close');
-  let consoleWasOpen = false;
+  let consoleWasOpen = null;
   const closeConsole = () => {
     devConsole.hidden = true;
     document.body.classList.remove('cs-console-open');
@@ -152,7 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ok(formatBotCounts());
         break;
       case 'site_glow':
-        document.body.classList.toggle('cs-site-glow', true);
+        document.body.classList.add('cs-site-glow');
         ok('Site glow enabled. Run site_reset to turn it off.');
         break;
       case 'site_reset':
@@ -229,7 +229,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `https://cdn.discordapp.com/applications/${appId}/assets/${encodedKey}.webp?size=512`
       ];
     };
-n    const formatTime = milliseconds => {
+    const formatTime = milliseconds => {
       const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
       return `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2, '0')}`;
     };
