@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
     revealElements.forEach(el => revealObserver.observe(el));
   } else revealElements.forEach(el => el.classList.add('active'));
 
-  // CS-style developer-console easter egg: press 2 to open, Escape to close.
+  // CS-style developer-console easter egg: press the physical number-row 2 key, Escape to close.
   const devConsole = document.createElement('section');
   devConsole.className = 'cs-console';
   devConsole.hidden = true;
@@ -76,7 +76,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const target = event.target;
     const typing = target instanceof HTMLElement && (target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(target.tagName));
     if (event.key === 'Escape' && !devConsole.hidden) { closeConsole(); return; }
-    if (event.key === '2' && !typing && devConsole.hidden && !event.ctrlKey && !event.altKey && !event.metaKey) {
+    // `Digit2` is the physical 2 key on the number row (below Escape), independent of Shift/layout.
+    // Numpad2 is intentionally excluded; ignore shifted input so typing @/" won't open it.
+    if (event.code === 'Digit2' && !event.shiftKey && !typing && devConsole.hidden && !event.ctrlKey && !event.altKey && !event.metaKey) {
       event.preventDefault();
       openConsole();
     }
