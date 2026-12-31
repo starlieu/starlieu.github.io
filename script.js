@@ -72,13 +72,38 @@ document.addEventListener('DOMContentLoaded', () => {
   consoleClose.addEventListener('click', closeConsole);
   devConsole.addEventListener('click', event => { if (event.target === devConsole) closeConsole(); });
 
-  const bots = { CT: 0, T: 0 };
+  const bots = { CT: [], T: [] };
+  const playerLayer = document.createElement('section');
+  playerLayer.id = 'cs-player-layer';
+  playerLayer.className = 'cs-player-layer';
+  playerLayer.setAttribute('aria-label', 'CS-style player bots');
+  document.body.appendChild(playerLayer);
   const emitConsoleLine = (text, className = '') => {
     const line = document.createElement('p');
     if (className) line.className = className;
     line.textContent = text;
     consoleBody.appendChild(line);
     consoleBody.scrollTop = consoleBody.scrollHeight;
+  };
+  const renderBotPlayers = () => {
+    playerLayer.replaceChildren();
+    const players = [...bots.CT.map(name => ({ name, side: 'CT' })), ...bots.T.map(name => ({ name, side: 'T' }))];
+    playerLayer.hidden = players.length === 0;
+    players.forEach((player, index) => {
+      const actor = document.createElement('div');
+      actor.className = `cs-player cs-player-${player.side.toLowerCase()}`;
+      actor.style.setProperty('--player-index', index);
+      actor.setAttribute('role', 'img');
+      actor.setAttribute('aria-label', `${player.name}, ${player.side === 'CT' ? 'Counter-Terrorist' : 'Terrorist'}`);
+      const sprite = document.createElement('span');
+      sprite.className = 'cs-player-sprite';
+      sprite.setAttribute('aria-hidden', 'true');
+      const tag = document.createElement('span');
+      tag.className = 'cs-player-tag';
+      tag.textContent = player.name;
+      actor.append(sprite, tag);
+      playerLayer.appendChild(actor);
+    });
   };
   const showBotRoster = () => {
     let roster = document.getElementById('cs-bot-roster');
@@ -89,42 +114,61 @@ document.addEventListener('DOMContentLoaded', () => {
       roster.style.cssText = 'position:fixed;z-index:900;right:1rem;bottom:1rem;max-width:min(260px,calc(100vw - 2rem));padding:.75rem 1rem;border:1px solid rgba(191,172,194,.48);border-radius:10px;background:rgba(17,17,21,.92);color:#f4f0f7;font:12px/1.5 ui-monospace,monospace;box-shadow:0 8px 30px rgba(0,0,0,.35)';
       document.body.appendChild(roster);
     }
-    roster.textContent = `BOT LOBBY · CT ${bots.CT} | T ${bots.T}`;
-    roster.hidden = bots.CT + bots.T === 0;
+    roster.textContent = `BOT LOBBY · CT ${bots.CT.length} | T ${bots.T.length}`;
+    roster.hidden = bots.CT.length + bots.T.length === 0;
+    renderBotPlayers();
   };
-  const formatBotCounts = () => `BOT LOBBY: ${bots.CT} CT / ${bots.T} T`;
+  const formatBotCounts = () => `BOT LOBBY: ${bots.CT.length} CT / ${bots.T.length} T`;
   const runCommand = rawCommand => {
-    const parts = rawCommand.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const parts = rawCommand.trim().split(/\s+/).filter(Boolean);
     if (!parts.length) return;
-    const [command, ...args] = parts;
+    const [rawName, ...rawArgs] = parts;
+    const command = rawName.toLowerCase();
+    const args = rawArgs;
     const original = rawCommand.trim();
     emitConsoleLine(`> ${original}`, 'cs-prompt');
     const ok = text => emitConsoleLine(text, 'cs-success');
     const info = text => emitConsoleLine(text, 'cs-warning');
     const error = text => emitConsoleLine(text, 'cs-warning');
     switch (command) {
-      case 'help': info('Commands: help, status, rank, aboutwebsite, bot_add [ct|t] [1-5], bot_kick [ct|t|all], bot_list, site_glow, site_reset, clear.'); break;
+      case 'help': info('Commands: help, status, rank, aboutwebsite, bot_add [ct|t] [count] [username], bot_kick [ct|t|all|username], bot_list, site_glow, site_reset, clear.'); break;
       case 'status': ok(`STATUS: online-ish | ${formatBotCounts()} | site running client-side`); break;
       case 'rank': ok('CURRENT RANK: Silver I in finding bugs, Global Elite in breaking CSS.'); break;
       case 'aboutwebsite': ok('WEBSITE MODULES: HTML Living Standard (no fixed “5.x” version) | CSS: native CSS, no framework/versioned library | JavaScript: vanilla ES6+ (no React) | Discord Rich Presence: Lanyard WebSocket API | fonts: Google Fonts (Plus Jakarta Sans, Space Grotesk).'); break;
       case 'bot_add': {
         const side = (args[0] || (Math.random() < 0.5 ? 'ct' : 't')).toUpperCase();
-        const amount = args[1] === undefined ? 1 : Number(args[1]);
-        if (!['CT', 'T'].includes(side)) { error('Usage: bot_add [ct|t] [1-5]'); break; }
+        let amount = 1;
+        let names = [];
+        if (!['CT', 'T'].includes(side)) { error('Usage: bot_add [ct|t] [count] [username]'); break; }
+        if (args[1] && /^\d+$/.test(args[1])) {
+          amount = Number(args[1]);
+          names = args.slice(2).join(' ').trim().split(',').map(name => name.trim()).filter(Boolean);
+        } else if (args.length > 1) {
+          names = args.slice(1).join(' ').trim().split(',').map(name => name.trim()).filter(Boolean);
+          amount = names.length || 1;
+        }
         if (!Number.isInteger(amount) || amount < 1 || amount > 5) { error('Bot amount must be an integer from 1 to 5.'); break; }
-        if (bots.CT + bots.T + amount > 10) { error('Lobby full: maximum 10 bots. Use bot_kick first.'); break; }
-        bots[side] += amount; showBotRoster();
-        ok(`${amount} bot${amount === 1 ? '' : 's'} joined ${side === 'CT' ? 'Counter-Terrorist' : 'Terrorist'} side. ${formatBotCounts()}`); break;
+        if (bots.CT.length + bots.T.length + amount > 10) { error('Lobby full: maximum 10 bots. Use bot_kick first.'); break; }
+        for (let i = 0; i < amount; i++) bots[side].push((names[i] || `${side === 'CT' ? 'CT' : 'T'}_Bot_${bots[side].length + 1}`).slice(0, 32));
+        showBotRoster();
+        ok(`${amount} bot${amount === 1 ? '' : 's'} joined ${side === 'CT' ? 'Counter-Terrorist' : 'Terrorist'} side. ${formatBotCounts()}`);
+        break;
       }
       case 'bot_kick': {
-        const side = (args[0] || 'all').toUpperCase();
-        if (!['CT', 'T', 'ALL'].includes(side)) { error('Usage: bot_kick [ct|t|all]'); break; }
-        if (side === 'ALL') { bots.CT = 0; bots.T = 0; } else bots[side] = 0;
-        showBotRoster(); ok(`${side === 'ALL' ? 'All bots' : `${side} bots`} removed. ${formatBotCounts()}`); break;
+        const target = (args[0] || 'all').toLowerCase();
+        if (target === 'all') { bots.CT = []; bots.T = []; }
+        else if (target === 'ct' || target === 't') bots[target.toUpperCase()] = [];
+        else {
+          const before = bots.CT.length + bots.T.length;
+          bots.CT = bots.CT.filter(name => name.toLowerCase() !== target);
+          bots.T = bots.T.filter(name => name.toLowerCase() !== target);
+          if (before === bots.CT.length + bots.T.length) { error(`No bot found with username: ${args[0]}`); break; }
+        }
+        showBotRoster(); ok(`Bots updated. ${formatBotCounts()}`); break;
       }
-      case 'bot_list': ok(formatBotCounts()); break;
+      case 'bot_list': ok([...bots.CT.map(name => `CT: ${name}`), ...bots.T.map(name => `T: ${name}`)].join(' | ') || 'No bots in lobby.'); break;
       case 'site_glow': document.body.classList.add('cs-site-glow'); ok('Site glow enabled. Run site_reset to turn it off.'); break;
-      case 'site_reset': document.body.classList.remove('cs-site-glow'); bots.CT = 0; bots.T = 0; showBotRoster(); ok('Client-side effects reset; bot lobby cleared.'); break;
+      case 'site_reset': document.body.classList.remove('cs-site-glow'); bots.CT = []; bots.T = []; showBotRoster(); ok('Client-side effects reset; bot lobby cleared.'); break;
       case 'clear': consoleBody.replaceChildren(); break;
       default: error(`Unknown command: ${original}. Try "help".`);
     }
