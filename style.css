@@ -133,6 +133,8 @@ body::before { content: ''; position: fixed; z-index: -2; inset: 0; background-i
 .footer-copy { color: var(--subtle); font-size: .78rem; }
 .console-hint { display: inline-block; margin-left: .5rem; color: #a89aaf; font-size: .72rem; }
 .console-hint kbd { padding: .05rem .3rem; border: 1px solid rgba(200,185,215,.24); border-radius: 4px; background: rgba(255,255,255,.05); color: #d8cde1; font: inherit; }
+.console-hint-mobile { display: none; border: 1px solid rgba(200,185,215,.24); border-radius: 999px; padding: .35rem .65rem; margin-top: .35rem; background: rgba(255,255,255,.06); color: #d8cde1; font: inherit; font-size: .72rem; cursor: pointer; touch-action: manipulation; }
+.console-hint-mobile:hover,.console-hint-mobile:focus-visible { background: rgba(255,255,255,.13); }
 .reveal { opacity: 0; transform: translateY(16px); transition: opacity .65s ease,transform .65s ease; }
 .reveal.active { opacity: 1; transform: none; }
 
@@ -192,6 +194,8 @@ body.cs-console-open { overflow: hidden; }
   .project-card,.quick-link-card { padding: 1.1rem; }
   .discord-presence { padding: 1.35rem; }
   .footer { padding: 2rem 1rem; }
+  .console-hint-desktop { display: none; }
+  .console-hint-mobile { display: inline-block; }
 }
 @media (max-width:520px) {
   .hero-content { padding: 0 1rem 1rem; }
@@ -206,4 +210,4 @@ body.cs-console-open { overflow: hidden; }
   .cs-console-body { min-height: 190px; font-size: .78rem; }
   .cs-console-input-row { padding-left: .9rem; padding-right: .9rem; }
 }
-@media (prefers-reduced-motion: reduce) { .banner-overlay { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .banner-overlay { animation: none; }
