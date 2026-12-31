@@ -72,6 +72,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.classList.add('cs-console-open');
     consoleInput.focus();
   };
+  const mobileConsoleButton = document.getElementById('consoleHintMobile');
+  if (mobileConsoleButton) mobileConsoleButton.addEventListener('click', openConsole);
+
   document.addEventListener('keydown', event => {
     const target = event.target;
     const typing = target instanceof HTMLElement && (target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(target.tagName));
