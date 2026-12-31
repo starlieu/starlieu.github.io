@@ -27,6 +27,90 @@ document.addEventListener('DOMContentLoaded', () => {
     revealElements.forEach(el => revealObserver.observe(el));
   } else revealElements.forEach(el => el.classList.add('active'));
 
+  // CS-style developer-console easter egg: press 2 to open, Escape to close.
+  const devConsole = document.createElement('section');
+  devConsole.className = 'cs-console';
+  devConsole.hidden = true;
+  devConsole.setAttribute('role', 'dialog');
+  devConsole.setAttribute('aria-modal', 'true');
+  devConsole.setAttribute('aria-labelledby', 'cs-console-title');
+  devConsole.innerHTML = `
+    <div class="cs-console-window">
+      <header class="cs-console-header">
+        <div><span class="cs-console-kicker">COUNTER-STRIKE // PORTFOLIO BUILD</span><h2 id="cs-console-title">Developer Console</h2></div>
+        <button class="cs-console-close" type="button" aria-label="Close console (Escape)">×</button>
+      </header>
+      <div class="cs-console-body" aria-live="polite">
+        <p><span class="cs-prompt">&gt;</span> connecting to starlie_server...</p>
+        <p class="cs-success">[ OK ] connection established</p>
+        <p><span class="cs-prompt">&gt;</span> loading player profile: <strong>starlieu</strong></p>
+        <p class="cs-success">[ OK ] skill issue module loaded</p>
+        <p><span class="cs-prompt">&gt;</span> matchmaking_status</p>
+        <p class="cs-warning">[ INFO ] searching for teammates... still searching.</p>
+        <p class="cs-console-tip">type <code>help</code> or hit <kbd>ESC</kbd> to leave</p>
+      </div>
+      <form class="cs-console-input-row" autocomplete="off">
+        <label class="cs-prompt" for="cs-console-input">&gt;</label>
+        <input id="cs-console-input" class="cs-console-input" type="text" maxlength="40" spellcheck="false" aria-label="Console command" placeholder="help" />
+        <button class="cs-console-submit" type="submit">RUN</button>
+      </form>
+    </div>`;
+  document.body.appendChild(devConsole);
+
+  const consoleInput = devConsole.querySelector('.cs-console-input');
+  const consoleBody = devConsole.querySelector('.cs-console-body');
+  const consoleClose = devConsole.querySelector('.cs-console-close');
+  let consoleWasOpen = false;
+  const closeConsole = () => {
+    devConsole.hidden = true;
+    document.body.classList.remove('cs-console-open');
+    if (consoleWasOpen) consoleWasOpen.focus();
+  };
+  const openConsole = () => {
+    consoleWasOpen = document.activeElement;
+    devConsole.hidden = false;
+    document.body.classList.add('cs-console-open');
+    consoleInput.focus();
+  };
+  document.addEventListener('keydown', event => {
+    const target = event.target;
+    const typing = target instanceof HTMLElement && (target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(target.tagName));
+    if (event.key === 'Escape' && !devConsole.hidden) { closeConsole(); return; }
+    if (event.key === '2' && !typing && devConsole.hidden && !event.ctrlKey && !event.altKey && !event.metaKey) {
+      event.preventDefault();
+      openConsole();
+    }
+  });
+  consoleClose.addEventListener('click', closeConsole);
+  devConsole.addEventListener('click', event => { if (event.target === devConsole) closeConsole(); });
+  devConsole.querySelector('form').addEventListener('submit', event => {
+    event.preventDefault();
+    const command = consoleInput.value.trim().toLowerCase();
+    if (!command) return;
+    const line = document.createElement('p');
+    const prompt = document.createElement('span');
+    prompt.className = 'cs-prompt';
+    prompt.textContent = '> ';
+    line.append(prompt, document.createTextNode(command));
+    consoleBody.appendChild(line);
+    const response = document.createElement('p');
+    response.className = 'cs-success';
+    const messages = {
+      help: 'Commands: help, status, rank, clear. No actual game server here, just vibes.',
+      status: 'STATUS: online-ish | portfolio uptime: forever (probably)',
+      rank: 'CURRENT RANK: Silver I in finding bugs, Global Elite in breaking CSS.',
+      clear: ''
+    };
+    if (command === 'clear') {
+      consoleBody.replaceChildren();
+    } else {
+      response.textContent = messages[command] || `Unknown command: ${command}. Try "help".`;
+      consoleBody.appendChild(response);
+    }
+    consoleInput.value = '';
+    consoleBody.scrollTop = consoleBody.scrollHeight;
+  });
+
   // Show application activities only; never expose profile or online status.
   const presenceCard = document.getElementById('discord-presence');
   if (presenceCard) {
@@ -61,7 +145,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!key) return [];
       if (/^https?:\/\//i.test(key)) return [key];
       if (key.startsWith('mp:external/')) {
-        // Discord encodes external asset URLs in mp:external/<encoded URL>/<size>.
         const rest = key.slice('mp:external/'.length);
         const match = rest.match(/^(https?%3A%2F%2F[^/]+(?:%2F[^/]+)*)\/(?:\d+)(?:\?.*)?$/i);
         if (match) {
@@ -74,14 +157,10 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (_) {}
         return [`https://media.discordapp.net/external/${rest}`];
       }
-      // Spotify's artwork key is an image identifier, not an app asset.
       if (key.startsWith('spotify:')) return [`https://i.scdn.co/image/${key.slice('spotify:'.length)}`];
       if (key.startsWith('https://i.scdn.co/')) return [key];
-
       const appId = activity.application_id;
       if (!appId) return [];
-      // Discord RPC asset keys must be requested through the application-assets
-      // endpoint. Try supported formats and the legacy app-assets route.
       const encodedKey = encodeURIComponent(key.replace(/^mp:/, ''));
       return [
         `https://cdn.discordapp.com/app-assets/${appId}/${encodedKey}.png?size=512`,
@@ -93,19 +172,6 @@ document.addEventListener('DOMContentLoaded', () => {
         `https://cdn.discordapp.com/applications/${appId}/assets/${encodedKey}.webp?size=512`
       ];
     };
-
-    const preload = candidates => new Promise(resolve => {
-      let index = 0;
-      const next = () => {
-        if (index >= candidates.length) return resolve('');
-        const url = candidates[index++];
-        const probe = new Image();
-        probe.onload = () => resolve(url);
-        probe.onerror = next;
-        probe.src = url;
-      };
-      next();
-    });
 
     const formatTime = milliseconds => {
       const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
@@ -120,13 +186,6 @@ document.addEventListener('DOMContentLoaded', () => {
       elapsedTime.textContent = formatTime(elapsed);
       durationTime.textContent = formatTime(duration);
     };
-
-    const setImage = (element, url) => new Promise(resolve => {
-      if (!element || !url) return resolve(false);
-      element.onload = () => resolve(true);
-      element.onerror = () => resolve(false);
-      element.src = url;
-    });
 
     const loadAsset = async (keys, activity) => {
       for (const key of keys) {
@@ -179,7 +238,6 @@ document.addEventListener('DOMContentLoaded', () => {
         loadAsset([activity.assets && activity.assets.small_image], activity)
       ]);
       if (version !== renderVersion) return;
-
       const mainUrl = largeUrl || smallUrl;
       if (mainUrl) {
         activityImage.src = mainUrl;
