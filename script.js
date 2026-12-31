@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
     revealElements.forEach(el => revealObserver.observe(el));
   } else revealElements.forEach(el => el.classList.add('active'));
 
-  // CS-style developer-console easter egg: press the physical number-row 2 key, Escape to close.
+  // CS-style developer-console easter egg: physical number-row 2 opens it; Escape closes it.
   const devConsole = document.createElement('section');
   devConsole.className = 'cs-console';
   devConsole.hidden = true;
@@ -47,11 +47,11 @@ document.addEventListener('DOMContentLoaded', () => {
         <p class="cs-success">[ OK ] skill issue module loaded</p>
         <p><span class="cs-prompt">&gt;</span> matchmaking_status</p>
         <p class="cs-warning">[ INFO ] searching for teammates... still searching.</p>
-        <p class="cs-console-tip">type <code>help</code> or hit <kbd>ESC</kbd> to leave</p>
+        <p class="cs-console-tip">try <code>help</code> or hit <kbd>ESC</kbd> to leave</p>
       </div>
       <form class="cs-console-input-row" autocomplete="off">
         <label class="cs-prompt" for="cs-console-input">&gt;</label>
-        <input id="cs-console-input" class="cs-console-input" type="text" maxlength="40" spellcheck="false" aria-label="Console command" placeholder="help" />
+        <input id="cs-console-input" class="cs-console-input" type="text" maxlength="80" spellcheck="false" aria-label="Console command" placeholder="help" />
         <button class="cs-console-submit" type="submit">RUN</button>
       </form>
     </div>`;
@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const closeConsole = () => {
     devConsole.hidden = true;
     document.body.classList.remove('cs-console-open');
-    if (consoleWasOpen) consoleWasOpen.focus();
+    if (consoleWasOpen && typeof consoleWasOpen.focus === 'function') consoleWasOpen.focus();
   };
   const openConsole = () => {
     consoleWasOpen = document.activeElement;
@@ -76,8 +76,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const target = event.target;
     const typing = target instanceof HTMLElement && (target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(target.tagName));
     if (event.key === 'Escape' && !devConsole.hidden) { closeConsole(); return; }
-    // `Digit2` is the physical 2 key on the number row (below Escape), independent of Shift/layout.
-    // Numpad2 is intentionally excluded; ignore shifted input so typing @/" won't open it.
     if (event.code === 'Digit2' && !event.shiftKey && !typing && devConsole.hidden && !event.ctrlKey && !event.altKey && !event.metaKey) {
       event.preventDefault();
       openConsole();
@@ -85,30 +83,94 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   consoleClose.addEventListener('click', closeConsole);
   devConsole.addEventListener('click', event => { if (event.target === devConsole) closeConsole(); });
+
+  const bots = { CT: 0, T: 0 };
+  const emitConsoleLine = (text, className = '') => {
+    const line = document.createElement('p');
+    if (className) line.className = className;
+    line.textContent = text;
+    consoleBody.appendChild(line);
+    consoleBody.scrollTop = consoleBody.scrollHeight;
+  };
+  const showBotRoster = () => {
+    let roster = document.getElementById('cs-bot-roster');
+    if (!roster) {
+      roster = document.createElement('aside');
+      roster.id = 'cs-bot-roster';
+      roster.setAttribute('aria-live', 'polite');
+      roster.style.cssText = 'position:fixed;z-index:900;right:1rem;bottom:1rem;max-width:min(260px,calc(100vw - 2rem));padding:.75rem 1rem;border:1px solid rgba(191,172,194,.48);border-radius:10px;background:rgba(17,17,21,.92);color:#f4f0f7;font:12px/1.5 ui-monospace,monospace;box-shadow:0 8px 30px rgba(0,0,0,.35)';
+      document.body.appendChild(roster);
+    }
+    roster.textContent = `BOT LOBBY · CT ${bots.CT} | T ${bots.T}`;
+    roster.hidden = bots.CT + bots.T === 0;
+  };
+  const formatBotCounts = () => `BOT LOBBY: ${bots.CT} CT / ${bots.T} T`;
+  const runCommand = rawCommand => {
+    const parts = rawCommand.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!parts.length) return;
+    const [command, ...args] = parts;
+    const original = rawCommand.trim();
+    emitConsoleLine(`> ${original}`, 'cs-prompt');
+    const ok = text => emitConsoleLine(text, 'cs-success');
+    const info = text => emitConsoleLine(text, 'cs-warning');
+    const error = text => emitConsoleLine(text, 'cs-warning');
+    switch (command) {
+      case 'help':
+        info('Commands: help, status, rank, aboutwebsite, bot_add [ct|t], bot_kick [ct|t|all], bot_list, site_glow, site_reset, clear.');
+        break;
+      case 'status':
+        ok(`STATUS: online-ish | ${formatBotCounts()} | site running client-side`);
+        break;
+      case 'rank':
+        ok('CURRENT RANK: Silver I in finding bugs, Global Elite in breaking CSS.');
+        break;
+      case 'aboutwebsite':
+        ok('WEBSITE MODULES: HTML Living Standard (no fixed “5.x” version) | CSS: native CSS, no framework/versioned library | JavaScript: vanilla ES6+ (no React) | Discord Rich Presence: Lanyard WebSocket API | fonts: Google Fonts (Plus Jakarta Sans, Space Grotesk).');
+        break;
+      case 'bot_add': {
+        const side = (args[0] || (Math.random() < 0.5 ? 'ct' : 't')).toUpperCase();
+        const amount = args[1] === undefined ? 1 : Number(args[1]);
+        if (!['CT', 'T'].includes(side)) { error('Usage: bot_add [ct|t] [1-5]'); break; }
+        if (!Number.isInteger(amount) || amount < 1 || amount > 5) { error('Bot amount must be an integer from 1 to 5.'); break; }
+        const total = bots.CT + bots.T;
+        if (total + amount > 10) { error('Lobby full: maximum 10 bots. Use bot_kick first.'); break; }
+        bots[side] += amount;
+        showBotRoster();
+        ok(`${amount} bot${amount === 1 ? '' : 's'} joined ${side === 'CT' ? 'Counter-Terrorist' : 'Terrorist'} side. ${formatBotCounts()}`);
+        break;
+      }
+      case 'bot_kick': {
+        const side = (args[0] || 'all').toUpperCase();
+        if (!['CT', 'T', 'ALL'].includes(side)) { error('Usage: bot_kick [ct|t|all]'); break; }
+        if (side === 'ALL') { bots.CT = 0; bots.T = 0; }
+        else bots[side] = 0;
+        showBotRoster();
+        ok(`${side === 'ALL' ? 'All bots' : `${side} bots`} removed. ${formatBotCounts()}`);
+        break;
+      }
+      case 'bot_list':
+        ok(formatBotCounts());
+        break;
+      case 'site_glow':
+        document.body.classList.toggle('cs-site-glow', true);
+        ok('Site glow enabled. Run site_reset to turn it off.');
+        break;
+      case 'site_reset':
+        document.body.classList.remove('cs-site-glow');
+        bots.CT = 0; bots.T = 0; showBotRoster();
+        ok('Client-side effects reset; bot lobby cleared.');
+        break;
+      case 'clear':
+        consoleBody.replaceChildren();
+        break;
+      default:
+        error(`Unknown command: ${original}. Try "help".`);
+    }
+  };
+
   devConsole.querySelector('form').addEventListener('submit', event => {
     event.preventDefault();
-    const command = consoleInput.value.trim().toLowerCase();
-    if (!command) return;
-    const line = document.createElement('p');
-    const prompt = document.createElement('span');
-    prompt.className = 'cs-prompt';
-    prompt.textContent = '> ';
-    line.append(prompt, document.createTextNode(command));
-    consoleBody.appendChild(line);
-    const response = document.createElement('p');
-    response.className = 'cs-success';
-    const messages = {
-      help: 'Commands: help, status, rank, clear. No actual game server here, just vibes.',
-      status: 'STATUS: online-ish | portfolio uptime: forever (probably)',
-      rank: 'CURRENT RANK: Silver I in finding bugs, Global Elite in breaking CSS.',
-      clear: ''
-    };
-    if (command === 'clear') {
-      consoleBody.replaceChildren();
-    } else {
-      response.textContent = messages[command] || `Unknown command: ${command}. Try "help".`;
-      consoleBody.appendChild(response);
-    }
+    runCommand(consoleInput.value);
     consoleInput.value = '';
     consoleBody.scrollTop = consoleBody.scrollHeight;
   });
@@ -142,21 +204,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const typeLabels = { 0: 'Playing', 1: 'Streaming', 2: 'Listening to', 3: 'Watching', 5: 'Competing in' };
-
     const candidatesFor = (key, activity) => {
       if (!key) return [];
       if (/^https?:\/\//i.test(key)) return [key];
       if (key.startsWith('mp:external/')) {
         const rest = key.slice('mp:external/'.length);
         const match = rest.match(/^(https?%3A%2F%2F[^/]+(?:%2F[^/]+)*)\/(?:\d+)(?:\?.*)?$/i);
-        if (match) {
-          try { return [decodeURIComponent(match[1])]; } catch (_) {}
-        }
-        try {
-          const decoded = decodeURIComponent(rest);
-          const urlMatch = decoded.match(/https?:\/\/[^\s]+/i);
-          if (urlMatch) return [urlMatch[0]];
-        } catch (_) {}
+        if (match) { try { return [decodeURIComponent(match[1])]; } catch (_) {} }
+        try { const decoded = decodeURIComponent(rest); const urlMatch = decoded.match(/https?:\/\/[^\s]+/i); if (urlMatch) return [urlMatch[0]]; } catch (_) {}
         return [`https://media.discordapp.net/external/${rest}`];
       }
       if (key.startsWith('spotify:')) return [`https://i.scdn.co/image/${key.slice('spotify:'.length)}`];
@@ -174,12 +229,10 @@ document.addEventListener('DOMContentLoaded', () => {
         `https://cdn.discordapp.com/applications/${appId}/assets/${encodedKey}.webp?size=512`
       ];
     };
-
-    const formatTime = milliseconds => {
+n    const formatTime = milliseconds => {
       const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
       return `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2, '0')}`;
     };
-
     const updateProgress = () => {
       if (!currentTimestamps || !currentTimestamps.start || !currentTimestamps.end) return;
       const duration = Math.max(0, currentTimestamps.end - currentTimestamps.start);
@@ -188,120 +241,61 @@ document.addEventListener('DOMContentLoaded', () => {
       elapsedTime.textContent = formatTime(elapsed);
       durationTime.textContent = formatTime(duration);
     };
-
     const loadAsset = async (keys, activity) => {
       for (const key of keys) {
         for (const url of candidatesFor(key, activity)) {
           const probe = new Image();
-          const loaded = await new Promise(resolve => {
-            probe.onload = () => resolve(true);
-            probe.onerror = () => resolve(false);
-            probe.src = url;
-          });
+          const loaded = await new Promise(resolve => { probe.onload = () => resolve(true); probe.onerror = () => resolve(false); probe.src = url; });
           if (loaded) return url;
         }
       }
       return '';
     };
-
     const renderPresence = async data => {
       const activities = Array.isArray(data && data.activities) ? data.activities : [];
-      const activity = activities.find(item => item && item.type !== 4 &&
-        (item.name || item.details || item.state || item.assets));
+      const activity = activities.find(item => item && item.type !== 4 && (item.name || item.details || item.state || item.assets));
       const version = ++renderVersion;
-      if (!activity) {
-        presenceCard.hidden = true;
-        clearInterval(progressTimer);
-        currentTimestamps = null;
-        return;
-      }
-
+      if (!activity) { presenceCard.hidden = true; clearInterval(progressTimer); currentTimestamps = null; return; }
       const label = typeLabels[activity.type] || 'Activity';
-      activityLabel.textContent = activity.type === 2 && activity.name === 'Spotify'
-        ? `Listening to ${activity.details || activity.name}`
-        : `${label}${activity.type === 1 && activity.url ? ` ${activity.name || ''}` : ''}`.trim();
+      activityLabel.textContent = activity.type === 2 && activity.name === 'Spotify' ? `Listening to ${activity.details || activity.name}` : `${label}${activity.type === 1 && activity.url ? ` ${activity.name || ''}` : ''}`.trim();
       activityName.textContent = activity.name || 'Rich Presence';
-      activityDetails.textContent = activity.details || '';
-      activityDetails.hidden = !activity.details;
-      activityState.textContent = activity.state || '';
-      activityState.hidden = !activity.state;
-
+      activityDetails.textContent = activity.details || ''; activityDetails.hidden = !activity.details;
+      activityState.textContent = activity.state || ''; activityState.hidden = !activity.state;
       const timestamps = activity.timestamps || {};
       currentTimestamps = activity.type === 2 && timestamps.start && timestamps.end ? timestamps : null;
       clearInterval(progressTimer);
-      if (currentTimestamps) {
-        progress.hidden = false;
-        updateProgress();
-        progressTimer = setInterval(updateProgress, 1000);
-      } else progress.hidden = true;
-
-      const [largeUrl, smallUrl] = await Promise.all([
-        loadAsset([activity.assets && activity.assets.large_image], activity),
-        loadAsset([activity.assets && activity.assets.small_image], activity)
-      ]);
+      if (currentTimestamps) { progress.hidden = false; updateProgress(); progressTimer = setInterval(updateProgress, 1000); } else progress.hidden = true;
+      const [largeUrl, smallUrl] = await Promise.all([loadAsset([activity.assets && activity.assets.large_image], activity), loadAsset([activity.assets && activity.assets.small_image], activity)]);
       if (version !== renderVersion) return;
       const mainUrl = largeUrl || smallUrl;
-      if (mainUrl) {
-        activityImage.src = mainUrl;
-        activityImage.hidden = false;
-        activityArt.hidden = false;
-      } else {
-        activityImage.removeAttribute('src');
-        activityImage.hidden = true;
-        activityArt.hidden = true;
-      }
-      if (largeUrl && smallUrl && largeUrl !== smallUrl) {
-        activitySmallImage.src = smallUrl;
-        activitySmallImage.hidden = false;
-      } else {
-        activitySmallImage.removeAttribute('src');
-        activitySmallImage.hidden = true;
-      }
+      if (mainUrl) { activityImage.src = mainUrl; activityImage.hidden = false; activityArt.hidden = false; }
+      else { activityImage.removeAttribute('src'); activityImage.hidden = true; activityArt.hidden = true; }
+      if (largeUrl && smallUrl && largeUrl !== smallUrl) { activitySmallImage.src = smallUrl; activitySmallImage.hidden = false; }
+      else { activitySmallImage.removeAttribute('src'); activitySmallImage.hidden = true; }
       presenceCard.hidden = false;
     };
-
-    const connect = () => {
-      if (closedByPage) return;
-      try { socket = new WebSocket('wss://api.lanyard.rest/socket'); }
-      catch (_) { scheduleReconnect(); return; }
-      socket.addEventListener('open', () => { reconnectDelay = 1000; });
-      socket.addEventListener('message', event => {
-        let message;
-        try { message = JSON.parse(event.data); } catch (_) { return; }
-        if (message.op === 1 && message.d && message.d.heartbeat_interval) {
-          clearInterval(heartbeat);
-          heartbeat = setInterval(() => {
-            if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ op: 3 }));
-          }, message.d.heartbeat_interval);
-          socket.send(JSON.stringify({ op: 2, d: { subscribe_to_id: userId } }));
-        } else if (message.op === 0 && (message.t === 'INIT_STATE' || message.t === 'PRESENCE_UPDATE')) {
-          renderPresence(message.d);
-        }
-      });
-      socket.addEventListener('close', () => {
-        clearInterval(heartbeat);
-        socket = null;
-        scheduleReconnect();
-      });
-      socket.addEventListener('error', () => { if (socket) socket.close(); });
-    };
-
     const scheduleReconnect = () => {
       if (closedByPage || reconnectTimer) return;
-      reconnectTimer = setTimeout(() => {
-        reconnectTimer = null;
-        reconnectDelay = Math.min(reconnectDelay * 2, 30000);
-        connect();
-      }, reconnectDelay);
+      reconnectTimer = setTimeout(() => { reconnectTimer = null; reconnectDelay = Math.min(reconnectDelay * 2, 30000); connect(); }, reconnectDelay);
     };
-
+    const connect = () => {
+      if (closedByPage) return;
+      try { socket = new WebSocket('wss://api.lanyard.rest/socket'); } catch (_) { scheduleReconnect(); return; }
+      socket.addEventListener('open', () => { reconnectDelay = 1000; });
+      socket.addEventListener('message', event => {
+        let message; try { message = JSON.parse(event.data); } catch (_) { return; }
+        if (message.op === 1 && message.d && message.d.heartbeat_interval) {
+          clearInterval(heartbeat);
+          heartbeat = setInterval(() => { if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ op: 3 })); }, message.d.heartbeat_interval);
+          socket.send(JSON.stringify({ op: 2, d: { subscribe_to_id: userId } }));
+        } else if (message.op === 0 && (message.t === 'INIT_STATE' || message.t === 'PRESENCE_UPDATE')) renderPresence(message.d);
+      });
+      socket.addEventListener('close', () => { clearInterval(heartbeat); socket = null; scheduleReconnect(); });
+      socket.addEventListener('error', () => { if (socket) socket.close(); });
+    };
     connect();
     window.addEventListener('beforeunload', () => {
-      closedByPage = true;
-      clearInterval(heartbeat);
-      clearInterval(progressTimer);
-      clearTimeout(reconnectTimer);
-      if (socket) socket.close();
+      closedByPage = true; clearInterval(heartbeat); clearInterval(progressTimer); clearTimeout(reconnectTimer); if (socket) socket.close();
     });
   }
 
@@ -311,28 +305,17 @@ document.addEventListener('DOMContentLoaded', () => {
     if (ctx) {
       let width = canvas.width = window.innerWidth;
       let height = canvas.height = window.innerHeight;
-      window.addEventListener('resize', () => {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
-      });
+      window.addEventListener('resize', () => { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; });
       const numStars = Math.floor((width * height) / 10000);
       const stars = [];
-      for (let i = 0; i < numStars; i++) stars.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        radius: Math.random() * 1.2,
-        alpha: Math.random(),
-        speed: 0.003 + Math.random() * 0.005
-      });
+      for (let i = 0; i < numStars; i++) stars.push({ x: Math.random() * width, y: Math.random() * height, radius: Math.random() * 1.2, alpha: Math.random(), speed: 0.003 + Math.random() * 0.005 });
       function renderStars() {
         ctx.clearRect(0, 0, width, height);
         stars.forEach(star => {
           star.alpha += star.speed;
           if (star.alpha > 1 || star.alpha < 0) star.speed = -star.speed;
-          ctx.beginPath();
-          ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(200, 180, 255, ${Math.max(0, star.alpha * 0.5)})`;
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(200, 180, 255, ${Math.max(0, star.alpha * 0.5)})`; ctx.fill();
         });
         requestAnimationFrame(renderStars);
       }
