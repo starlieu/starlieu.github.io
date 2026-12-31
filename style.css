@@ -131,6 +131,8 @@ body::before { content: ''; position: fixed; z-index: -2; inset: 0; background-i
 .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: .7rem 1.4rem; margin-bottom: 1rem; }
 .footer-links a { color: var(--muted); font-size: .87rem; text-decoration: none; transition: color var(--ease); }
 .footer-copy { color: var(--subtle); font-size: .78rem; }
+.console-hint { display: inline-block; margin-left: .5rem; color: #a89aaf; font-size: .72rem; }
+.console-hint kbd { padding: .05rem .3rem; border: 1px solid rgba(200,185,215,.24); border-radius: 4px; background: rgba(255,255,255,.05); color: #d8cde1; font: inherit; }
 .reveal { opacity: 0; transform: translateY(16px); transition: opacity .65s ease,transform .65s ease; }
 .reveal.active { opacity: 1; transform: none; }
 
