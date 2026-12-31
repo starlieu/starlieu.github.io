@@ -6,24 +6,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const navLinks = document.querySelector('.nav-links');
   if (navToggle && navLinks) {
     navToggle.addEventListener('click', () => navLinks.classList.toggle('active'));
-    document.querySelectorAll('.nav-links a').forEach(link => {
-      link.addEventListener('click', () => navLinks.classList.remove('active'));
-    });
+    document.querySelectorAll('.nav-links a').forEach(link => link.addEventListener('click', () => navLinks.classList.remove('active')));
   }
-
   const navbar = document.querySelector('.navbar');
   if (navbar) window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', window.scrollY > 50));
-
   const revealElements = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window) {
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('active');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.15 });
+    const revealObserver = new IntersectionObserver((entries, observer) => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add('active'); observer.unobserve(entry.target); }
+    }), { threshold: 0.15 });
     revealElements.forEach(el => revealObserver.observe(el));
   } else revealElements.forEach(el => el.classList.add('active'));
 
@@ -37,21 +28,17 @@ document.addEventListener('DOMContentLoaded', () => {
   devConsole.innerHTML = `
     <div class="cs-console-window">
       <header class="cs-console-header">
-        <div><span class="cs-console-kicker">COUNTER-STRIKE // PORTFOLIO BUILD</span><h2 id="cs-console-title">Developer Console</h2></div>
-        <button class="cs-console-close" type="button" aria-label="Close console (Escape)">×</button>
+        <span class="cs-console-kicker" id="cs-console-title">CONSOLE</span>
+        <button class="cs-console-close" type="button" aria-label="Fermer la console (Échap)">X</button>
       </header>
       <div class="cs-console-body" aria-live="polite">
-        <p><span class="cs-prompt">&gt;</span> connecting to starlie_server...</p>
-        <p class="cs-success">[ OK ] connection established</p>
-        <p><span class="cs-prompt">&gt;</span> loading player profile: <strong>starlieu</strong></p>
-        <p class="cs-success">[ OK ] skill issue module loaded</p>
-        <p><span class="cs-prompt">&gt;</span> matchmaking_status</p>
-        <p class="cs-warning">[ INFO ] searching for teammates... still searching.</p>
-        <p class="cs-console-tip">try <code>help</code> or hit <kbd>ESC</kbd> to leave</p>
+        <p><span class="cs-prompt">&gt;</span> how to open the CS2 console</p>
+        <p class="cs-warning">Unknown command: how</p>
+        <p class="cs-console-tip">Try <code>help</code> to see the available site commands.</p>
       </div>
       <form class="cs-console-input-row" autocomplete="off">
         <label class="cs-prompt" for="cs-console-input">&gt;</label>
-        <input id="cs-console-input" class="cs-console-input" type="text" maxlength="80" spellcheck="false" aria-label="Console command" placeholder="help" />
+        <input id="cs-console-input" class="cs-console-input" type="text" maxlength="80" spellcheck="false" aria-label="Console command" autocomplete="off" />
         <button class="cs-console-submit" type="submit">RUN</button>
       </form>
     </div>`;
@@ -74,14 +61,12 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   const mobileConsoleButton = document.getElementById('consoleHintMobile');
   if (mobileConsoleButton) mobileConsoleButton.addEventListener('click', openConsole);
-
   document.addEventListener('keydown', event => {
     const target = event.target;
     const typing = target instanceof HTMLElement && (target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(target.tagName));
     if (event.key === 'Escape' && !devConsole.hidden) { closeConsole(); return; }
     if (event.code === 'Digit2' && !event.shiftKey && !typing && devConsole.hidden && !event.ctrlKey && !event.altKey && !event.metaKey) {
-      event.preventDefault();
-      openConsole();
+      event.preventDefault(); openConsole();
     }
   });
   consoleClose.addEventListener('click', closeConsole);
@@ -118,64 +103,34 @@ document.addEventListener('DOMContentLoaded', () => {
     const info = text => emitConsoleLine(text, 'cs-warning');
     const error = text => emitConsoleLine(text, 'cs-warning');
     switch (command) {
-      case 'help':
-        info('Commands: help, status, rank, aboutwebsite, bot_add [ct|t], bot_kick [ct|t|all], bot_list, site_glow, site_reset, clear.');
-        break;
-      case 'status':
-        ok(`STATUS: online-ish | ${formatBotCounts()} | site running client-side`);
-        break;
-      case 'rank':
-        ok('CURRENT RANK: Silver I in finding bugs, Global Elite in breaking CSS.');
-        break;
-      case 'aboutwebsite':
-        ok('WEBSITE MODULES: HTML Living Standard (no fixed “5.x” version) | CSS: native CSS, no framework/versioned library | JavaScript: vanilla ES6+ (no React) | Discord Rich Presence: Lanyard WebSocket API | fonts: Google Fonts (Plus Jakarta Sans, Space Grotesk).');
-        break;
+      case 'help': info('Commands: help, status, rank, aboutwebsite, bot_add [ct|t] [1-5], bot_kick [ct|t|all], bot_list, site_glow, site_reset, clear.'); break;
+      case 'status': ok(`STATUS: online-ish | ${formatBotCounts()} | site running client-side`); break;
+      case 'rank': ok('CURRENT RANK: Silver I in finding bugs, Global Elite in breaking CSS.'); break;
+      case 'aboutwebsite': ok('WEBSITE MODULES: HTML Living Standard (no fixed “5.x” version) | CSS: native CSS, no framework/versioned library | JavaScript: vanilla ES6+ (no React) | Discord Rich Presence: Lanyard WebSocket API | fonts: Google Fonts (Plus Jakarta Sans, Space Grotesk).'); break;
       case 'bot_add': {
         const side = (args[0] || (Math.random() < 0.5 ? 'ct' : 't')).toUpperCase();
         const amount = args[1] === undefined ? 1 : Number(args[1]);
         if (!['CT', 'T'].includes(side)) { error('Usage: bot_add [ct|t] [1-5]'); break; }
         if (!Number.isInteger(amount) || amount < 1 || amount > 5) { error('Bot amount must be an integer from 1 to 5.'); break; }
-        const total = bots.CT + bots.T;
-        if (total + amount > 10) { error('Lobby full: maximum 10 bots. Use bot_kick first.'); break; }
-        bots[side] += amount;
-        showBotRoster();
-        ok(`${amount} bot${amount === 1 ? '' : 's'} joined ${side === 'CT' ? 'Counter-Terrorist' : 'Terrorist'} side. ${formatBotCounts()}`);
-        break;
+        if (bots.CT + bots.T + amount > 10) { error('Lobby full: maximum 10 bots. Use bot_kick first.'); break; }
+        bots[side] += amount; showBotRoster();
+        ok(`${amount} bot${amount === 1 ? '' : 's'} joined ${side === 'CT' ? 'Counter-Terrorist' : 'Terrorist'} side. ${formatBotCounts()}`); break;
       }
       case 'bot_kick': {
         const side = (args[0] || 'all').toUpperCase();
         if (!['CT', 'T', 'ALL'].includes(side)) { error('Usage: bot_kick [ct|t|all]'); break; }
-        if (side === 'ALL') { bots.CT = 0; bots.T = 0; }
-        else bots[side] = 0;
-        showBotRoster();
-        ok(`${side === 'ALL' ? 'All bots' : `${side} bots`} removed. ${formatBotCounts()}`);
-        break;
+        if (side === 'ALL') { bots.CT = 0; bots.T = 0; } else bots[side] = 0;
+        showBotRoster(); ok(`${side === 'ALL' ? 'All bots' : `${side} bots`} removed. ${formatBotCounts()}`); break;
       }
-      case 'bot_list':
-        ok(formatBotCounts());
-        break;
-      case 'site_glow':
-        document.body.classList.add('cs-site-glow');
-        ok('Site glow enabled. Run site_reset to turn it off.');
-        break;
-      case 'site_reset':
-        document.body.classList.remove('cs-site-glow');
-        bots.CT = 0; bots.T = 0; showBotRoster();
-        ok('Client-side effects reset; bot lobby cleared.');
-        break;
-      case 'clear':
-        consoleBody.replaceChildren();
-        break;
-      default:
-        error(`Unknown command: ${original}. Try "help".`);
+      case 'bot_list': ok(formatBotCounts()); break;
+      case 'site_glow': document.body.classList.add('cs-site-glow'); ok('Site glow enabled. Run site_reset to turn it off.'); break;
+      case 'site_reset': document.body.classList.remove('cs-site-glow'); bots.CT = 0; bots.T = 0; showBotRoster(); ok('Client-side effects reset; bot lobby cleared.'); break;
+      case 'clear': consoleBody.replaceChildren(); break;
+      default: error(`Unknown command: ${original}. Try "help".`);
     }
   };
-
   devConsole.querySelector('form').addEventListener('submit', event => {
-    event.preventDefault();
-    runCommand(consoleInput.value);
-    consoleInput.value = '';
-    consoleBody.scrollTop = consoleBody.scrollHeight;
+    event.preventDefault(); runCommand(consoleInput.value); consoleInput.value = ''; consoleBody.scrollTop = consoleBody.scrollHeight;
   });
 
   // Show application activities only; never expose profile or online status.
@@ -198,14 +153,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let closedByPage = false;
     let renderVersion = 0;
     let currentTimestamps = null;
-
     [activityImage, activitySmallImage].forEach(image => {
       if (!image) return;
-      image.loading = 'eager';
-      image.decoding = 'async';
-      image.fetchPriority = 'high';
+      image.loading = 'eager'; image.decoding = 'async'; image.fetchPriority = 'high';
     });
-
     const typeLabels = { 0: 'Playing', 1: 'Streaming', 2: 'Listening to', 3: 'Watching', 5: 'Competing in' };
     const candidatesFor = (key, activity) => {
       if (!key) return [];
@@ -241,16 +192,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const duration = Math.max(0, currentTimestamps.end - currentTimestamps.start);
       const elapsed = Math.min(duration, Math.max(0, Date.now() - currentTimestamps.start));
       progressFill.style.width = `${duration ? elapsed / duration * 100 : 0}%`;
-      elapsedTime.textContent = formatTime(elapsed);
-      durationTime.textContent = formatTime(duration);
+      elapsedTime.textContent = formatTime(elapsed); durationTime.textContent = formatTime(duration);
     };
     const loadAsset = async (keys, activity) => {
-      for (const key of keys) {
-        for (const url of candidatesFor(key, activity)) {
-          const probe = new Image();
-          const loaded = await new Promise(resolve => { probe.onload = () => resolve(true); probe.onerror = () => resolve(false); probe.src = url; });
-          if (loaded) return url;
-        }
+      for (const key of keys) for (const url of candidatesFor(key, activity)) {
+        const probe = new Image();
+        const loaded = await new Promise(resolve => { probe.onload = () => resolve(true); probe.onerror = () => resolve(false); probe.src = url; });
+        if (loaded) return url;
       }
       return '';
     };
