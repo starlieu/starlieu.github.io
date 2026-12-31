@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=20261231-cs-console-mobile" />
+  <link rel="stylesheet" href="./style.css?v=20261231-cs2-console" />
   <style>
     .discord-presence { display:block; width:min(100%, 1000px); margin:28px auto 0; padding:36px 38px 30px; border:2px solid rgba(191,172,194,.45); border-radius:28px; background:linear-gradient(135deg,rgba(191,172,194,.3) 0%,rgba(80,56,104,.78) 100%); color:#f0eaf3; text-align:left; box-shadow:0 10px 28px rgba(23,14,29,.28); }
     .discord-presence[hidden] { display:none; }
@@ -57,10 +57,7 @@
       </div>
       <div class="profile-identity">
         <div class="avatar-wrapper"><img src="./avatar.jpg" alt="starlie avatar" class="hero-avatar" /></div>
-        <div class="profile-name-group">
-          <h1 class="hero-title">✦･ﾟ𝐬𝐭𝐚𝐫𝐥𝐢𝐞 ﾟ･✦</h1>
-          <p class="hero-username">@starlieu</p>
-        </div>
+        <div class="profile-name-group"><h1 class="hero-title">✦･ﾟ𝐬𝐭𝐚𝐫𝐥𝐢𝐞 ﾟ･✦</h1><p class="hero-username">@starlieu</p></div>
       </div>
       <div class="pronouns-badge"><span>starlie / ash / little boy • 🇫🇷</span></div>
       <p class="hero-tagline">building things, testing things, and probably breaking something in the process. 🇫🇷</p>
@@ -81,48 +78,24 @@
             <img id="discord-activity-image" class="discord-presence-image" alt="Illustration de l’activité" loading="eager" decoding="async" fetchpriority="high" />
             <img id="discord-activity-small-image" class="discord-presence-small-image" alt="" loading="eager" decoding="async" fetchpriority="high" hidden />
           </div>
-          <div class="discord-presence-copy">
-            <div id="discord-activity-name" class="discord-presence-name"></div>
-            <div id="discord-activity-details" class="discord-presence-detail" hidden></div>
-            <div id="discord-activity-state" class="discord-presence-detail" hidden></div>
-          </div>
+          <div class="discord-presence-copy"><div id="discord-activity-name" class="discord-presence-name"></div><div id="discord-activity-details" class="discord-presence-detail" hidden></div><div id="discord-activity-state" class="discord-presence-detail" hidden></div></div>
         </div>
-        <div id="discord-activity-progress" class="discord-presence-progress" hidden>
-          <div class="discord-presence-track"><div id="discord-activity-fill" class="discord-presence-fill"></div></div>
-          <div class="discord-presence-times"><span id="discord-activity-elapsed">0:00</span><span id="discord-activity-duration">0:00</span></div>
-        </div>
+        <div id="discord-activity-progress" class="discord-presence-progress" hidden><div class="discord-presence-track"><div id="discord-activity-fill" class="discord-presence-fill"></div></div><div class="discord-presence-times"><span id="discord-activity-elapsed">0:00</span><span id="discord-activity-duration">0:00</span></div></div>
       </article>
     </div>
   </section>
 
   <main class="container">
-    <section id="er-clan" class="section reveal community-section">
-      <div class="orbit-card er-clan-card"><div class="orbit-glow er-clan-glow"></div><div class="orbit-content">
-        <span class="section-tag er-clan-tag">Main Community</span><h2 class="orbit-title">ER Clan</h2>
-        <p class="orbit-description er-clan-description">Join the ER Clan community.</p><p class="orbit-subtext">Find the community and connect with us on Discord.</p>
-        <div class="orbit-action"><a href="https://discord.gg/JYnXSARb4m" target="_blank" rel="noopener noreferrer" class="btn btn-orbit btn-er-clan">Join ER Clan ↗</a></div>
-      </div></div>
-    </section>
-    <section id="orbit" class="section reveal community-section">
-      <div class="orbit-card old-community-card"><div class="orbit-glow"></div><div class="orbit-content">
-        <span class="section-tag old-community-tag">Old Community</span><h2 class="orbit-title">⋆｡°✩ star's orbit</h2>
-        <p class="orbit-description">my community, my little corner of the internet.</p><p class="orbit-subtext">A relaxed space to chat, meet people, share projects, chill, and follow what I'm working on.</p>
-        <div class="orbit-action"><a href="https://discord.gg/PfgEyK7M7E" target="_blank" rel="noopener noreferrer" class="btn btn-orbit">Join star's orbit ↗</a></div>
-      </div></div>
-    </section>
-    <section id="about" class="section reveal"><div class="section-header"><span class="section-tag">Identity</span><h2>About Me</h2></div><div class="about-card">
-      <p class="about-intro">Hey, I'm <strong>starlie</strong> 🇫🇷.</p><p class="about-text">I'm just someone from France who loves technology, coding, and experimenting with software and games. Whether it's testing projects, tweaking setups, or diving into open-source stuff, I enjoy exploring how things work behind the scenes.</p>
-      <div class="interests-grid"><div class="interest-item"><span>💻</span> Tech & Programming</div><div class="interest-item"><span>🧪</span> Experimenting & Modding</div><div class="interest-item"><span>🌐</span> Open-Source Projects</div><div class="interest-item"><span>🎵</span> Chromia</div><div class="interest-item"><span>🔍</span> Testing & Debugging</div></div>
-    </div></section>
+    <section id="er-clan" class="section reveal community-section"><div class="orbit-card er-clan-card"><div class="orbit-glow er-clan-glow"></div><div class="orbit-content"><span class="section-tag er-clan-tag">Main Community</span><h2 class="orbit-title">ER Clan</h2><p class="orbit-description er-clan-description">Join the ER Clan community.</p><p class="orbit-subtext">Find the community and connect with us on Discord.</p><div class="orbit-action"><a href="https://discord.gg/JYnXSARb4m" target="_blank" rel="noopener noreferrer" class="btn btn-orbit btn-er-clan">Join ER Clan ↗</a></div></div></div></section>
+    <section id="orbit" class="section reveal community-section"><div class="orbit-card old-community-card"><div class="orbit-glow"></div><div class="orbit-content"><span class="section-tag old-community-tag">Old Community</span><h2 class="orbit-title">⋆｡°✩ star's orbit</h2><p class="orbit-description">my community, my little corner of the internet.</p><p class="orbit-subtext">A relaxed space to chat, meet people, share projects, chill, and follow what I'm working on.</p><div class="orbit-action"><a href="https://discord.gg/PfgEyK7M7E" target="_blank" rel="noopener noreferrer" class="btn btn-orbit">Join star's orbit ↗</a></div></div></div></section>
+    <section id="about" class="section reveal"><div class="section-header"><span class="section-tag">Identity</span><h2>About Me</h2></div><div class="about-card"><p class="about-intro">Hey, I'm <strong>starlie</strong> 🇫🇷.</p><p class="about-text">I'm just someone from France who loves technology, coding, and experimenting with software and games. Whether it's testing projects, tweaking setups, or diving into open-source stuff, I enjoy exploring how things work behind the scenes.</p><div class="interests-grid"><div class="interest-item"><span>💻</span> Tech & Programming</div><div class="interest-item"><span>🧪</span> Experimenting & Modding</div><div class="interest-item"><span>🌐</span> Open-Source Projects</div><div class="interest-item"><span>🎵</span> Chromia</div><div class="interest-item"><span>🔍</span> Testing & Debugging</div></div></div></section>
     <section id="projects" class="section reveal"><div class="section-header"><span class="section-tag">Work & Exploration</span><h2>Projects & Activity</h2></div><div class="projects-grid">
       <article class="project-card featured"><div class="card-badge">Open Source</div><h3 class="project-title">anotherPortfolio</h3><p class="project-subtitle">HTML / CSS / JS</p><p class="project-description">The source code and base template for this personal portfolio website, open for exploration and customization.</p><div class="project-footer"><a href="https://github.com/starlieu/anotherPortfolio" target="_blank" rel="noopener noreferrer" class="link-btn">View Repository ↗</a></div></article>
       <article class="project-card"><div class="card-badge">Game & Community</div><h3 class="project-title">Chromia</h3><p class="project-subtitle">player / community member</p><p class="project-description">Playing Chromia and supporting its community. Visit the official website, check out the open-source repository, join the Discord server, or view my game profile.</p><div class="project-footer"><a href="https://chromia.lol/" target="_blank" rel="noopener noreferrer" class="link-btn">Official Website ↗</a> · <a href="https://github.com/iloverhythia/Chromia" target="_blank" rel="noopener noreferrer" class="link-btn">GitHub ↗</a> · <a href="https://chromia.lol/profile/698" target="_blank" rel="noopener noreferrer" class="link-btn">My Profile ↗</a></div></article>
       <article class="project-card"><div class="card-badge">Code</div><h3 class="project-title">GitHub Profile</h3><p class="project-subtitle">@starlieu</p><p class="project-description">Check out my public repositories, contributions, and random technical experiments directly on GitHub.</p><div class="project-footer"><a href="https://github.com/starlieu" target="_blank" rel="noopener noreferrer" class="link-btn">Open GitHub ↗</a></div></article>
     </div></section>
   </main>
-  <footer class="footer"><div class="footer-content"><div class="footer-brand">✦･ﾟ 𝐬𝐭𝐚𝐫𝐥𝐢𝐞 ﾟ･✦</div><div class="footer-links">
-    <a href="https://github.com/starlieu" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://discord.gg/TYyqtyAMc" target="_blank" rel="noopener noreferrer">ER Clan</a><a href="https://discord.gg/PfgEyK7M7E" target="_blank" rel="noopener noreferrer">star's orbit (old)</a><a href="https://www.instagram.com/starlieu_" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.tiktok.com/@.starlieu" target="_blank" rel="noopener noreferrer">TikTok</a><a href="https://youtube.com/@starlieu" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://chromia.lol/" target="_blank" rel="noopener noreferrer">Chromia</a>
-  </div><p class="footer-copy">&copy; <span id="year"></span> starlie. All rights reserved. <span class="console-hint"><span class="console-hint-desktop">Psst… press <kbd>2</kbd> 👀</span><button class="console-hint-mobile" id="consoleHintMobile" type="button" aria-label="Ouvrir la console secrète CS2">Psst… touche ici pour ouvrir la console CS2 👀</button></span></p></div></footer>
-  <script src="./script.js?v=20261231-console-mobile"></script>
+  <footer class="footer"><div class="footer-content"><div class="footer-brand">✦･ﾟ 𝐬𝐭𝐚𝐫𝐥𝐢𝐞 ﾟ･✦</div><div class="footer-links"><a href="https://github.com/starlieu" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://discord.gg/TYyqtyAMc" target="_blank" rel="noopener noreferrer">ER Clan</a><a href="https://discord.gg/PfgEyK7M7E" target="_blank" rel="noopener noreferrer">star's orbit (old)</a><a href="https://www.instagram.com/starlieu_" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.tiktok.com/@.starlieu" target="_blank" rel="noopener noreferrer">TikTok</a><a href="https://youtube.com/@starlieu" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://chromia.lol/" target="_blank" rel="noopener noreferrer">Chromia</a></div><p class="footer-copy">&copy; <span id="year"></span> starlie. All rights reserved. <span class="console-hint"><span class="console-hint-desktop">Psst… press <kbd>2</kbd> 👀</span><button class="console-hint-mobile" id="consoleHintMobile" type="button" aria-label="Ouvrir la console secrète CS2">Psst… touche ici pour ouvrir la console CS2 👀</button></span></p></div></footer>
+  <script src="./script.js?v=20261231-cs2-console"></script>
 </body>
 </html>
